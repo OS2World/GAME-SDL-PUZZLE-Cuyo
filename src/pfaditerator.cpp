@@ -45,9 +45,9 @@ PfadIterator::PfadIterator(Str dat, bool auch_gz /*= false*/,
   mPos(-1), mDatei(dat), mSetzDefault(setzDefault), mAuch_gz(auch_gz),
   mIstAbsolut(dat[0] == '/')
 {
-  /* Damit wir hier nicht auch nochmal die ganzen Überspringungen testen
-     müssen, die in operator++() stehen, setzen wir mPos als erstes auf
-     -1 und führen dann gleich ein ++ aus. */
+  /* Damit wir hier nicht auch nochmal die ganzen ï¿½berspringungen testen
+     mï¿½ssen, die in operator++() stehen, setzen wir mPos als erstes auf
+     -1 und fï¿½hren dann gleich ein ++ aus. */
   ++(*this);
 }
 
@@ -56,10 +56,10 @@ PfadIterator::~PfadIterator() {
   if (mSetzDefault) {
 
     if (mIstAbsolut) {
-      /* Gepfuscht: Absolute Pfade können nicht als default-Pfad gesetzt
-         werden. Einzige Ausnahme: Es handelt sich um den übergebenen Pfad. */
+      /* Gepfuscht: Absolute Pfade kï¿½nnen nicht als default-Pfad gesetzt
+         werden. Einzige Ausnahme: Es handelt sich um den ï¿½bergebenen Pfad. */
       if (nimmPfad(gLevelDatei) == nimmPfad(mDatei)) {
-	/* Uff, Glück gehabt. */
+	/* Uff, Glï¿½ck gehabt. */
         gDefaultPfad = pfad_uebergeben;
       } else
         throw Fehler("%s","Internal error: got confused with all those paths I have to deal with.");
@@ -72,7 +72,7 @@ PfadIterator::~PfadIterator() {
 }
 
 
-/** Nächster Pfad */
+/** Nï¿½chster Pfad */
 PfadIterator & PfadIterator::operator++() {
   plusplusIntern();
 
@@ -101,7 +101,7 @@ PfadIterator & PfadIterator::operator++() {
 /** Aktueller Pfad */
 Str PfadIterator::pfad() const {
 
-  /* Wenn absoluter Pfad angegeben, dann den auch zurückliefern. */
+  /* Wenn absoluter Pfad angegeben, dann den auch zurï¿½ckliefern. */
   if (mIstAbsolut)
     return mDatei;
 
@@ -113,19 +113,21 @@ Str PfadIterator::pfad() const {
   switch (n) {
     case pfad_uebergeben:
       CASSERT(gDateiUebergeben);
-      /* gLevelDatei enthält Pfad und Name einer ld-Datei. Wir nehmen
+      /* gLevelDatei enthï¿½lt Pfad und Name einer ld-Datei. Wir nehmen
 	 uns davon den Pfad: */
       r = _sprintf("%s%s", nimmPfad(gLevelDatei).data(), mDatei.data());
       break;
 
     case pfad_installation:
-      /* PKGDATADIR wird mit -D übergeben. (Siehe src/Makefile.am)
+      /* PKGDATADIR wird mit -D ï¿½bergeben. (Siehe src/Makefile.am)
 	 Unter WIN32 wird PKGDATADIR als "cuyo-x.xx\\data" definiert,
-	 falls es nicht übergeben wurde.
+	 falls es nicht ï¿½bergeben wurde.
 	 Unter MacOsX soll ein Verzeichnis relativ zum Programmpfad
 	 verwendet werden... */
 #ifdef MACOSX
       r = _sprintf("%s../Resources/%s", gCuyoPfad.data(), mDatei.data());
+#elif defined(__OS2__)
+      r = _sprintf("%s%s/%s", gCuyoPfad.data(), PKGDATADIR, mDatei.data());
 #else
       r = _sprintf("%s/%s", PKGDATADIR, mDatei.data());
 #endif
@@ -148,7 +150,7 @@ void PfadIterator::plusplusIntern() {
     /* Bei absolutem Pfad ist nicht viel zu tun; ++ sollte nur
        einmal vom Constructor aufgerufen werden; wenn es nochmal
        aufgerufen wird, bedeutet das, dass die Datei nicht existiert.
-       Gut, dass mPos die Aufrufe zählt... */
+       Gut, dass mPos die Aufrufe zï¿½hlt... */
 
     if (mPos > 0) {
       /* Dann wird bald die Fehlermeldung ausgegeben. */
@@ -157,13 +159,13 @@ void PfadIterator::plusplusIntern() {
   
   } else {
 
-    /* Wenn es noch keinen Default-Pfad gibt, dann überspringen */
+    /* Wenn es noch keinen Default-Pfad gibt, dann ï¿½berspringen */
     if (mPos == pfad_default && gDefaultPfad == -1)
       mPos++;
 
-    /* Wenn keine ld-Datei an cuyo übergeben wurde, dann haben wir
-       da auch keinen Pfad, in dem wir suchen könen. Also in dem
-       Fall überspringen. */
+    /* Wenn keine ld-Datei an cuyo ï¿½bergeben wurde, dann haben wir
+       da auch keinen Pfad, in dem wir suchen kï¿½nen. Also in dem
+       Fall ï¿½berspringen. */
     if (mPos == pfad_uebergeben && !gDateiUebergeben)
       mPos++;
 

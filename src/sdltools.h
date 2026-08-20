@@ -37,7 +37,7 @@ struct Color {
   Color(Uint8 r, Uint8 g, Uint8 b): mR(r), mG(g), mB(b) {}
   
   /* Convert to SDL pixel value */
-  Uint32 getPixel(SDL_PixelFormat *fmt = SDL_GetVideoSurface()->format) const {
+  Uint32 getPixel(SDL_PixelFormat *fmt) const {
     return SDL_MapRGB(fmt, mR, mG, mB);
   }
   
@@ -49,6 +49,10 @@ struct Color {
 
 
 namespace SDLTools {
+
+  /* The SDL2 window and screen surface (virtual back buffer) */
+  extern SDL_Window * gWindow;
+  extern SDL_Surface * gScreen;
 
   /* opt_w, opt_h: size of window, as given by command line option;
      or -1,-1 to automatically choose window size */
@@ -73,7 +77,7 @@ namespace SDLTools {
 
   /* Convert Qt-Key into SDL-Key; don't use Qt constants: we don't want to
      depend on Qt just to be able to read old .cuyo files. */
-  SDLKey qtKey2sdlKey(int qtk);
+  SDL_Keycode qtKey2sdlKey(int qtk);
 
 
   SDL_Rect rect(int x, int y, int w = 0, int h = 0);

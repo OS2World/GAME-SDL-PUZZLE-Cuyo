@@ -1,6 +1,0 @@
-Built with ./configure --disable-nls --with-sdl-prefix=H:/tmp/SDL 'LDFLAGS=-Zomf' 'LIBS=-lz -lintl'
-make pkgdatadir=./data
-
-Adjust for your environment
-Dave Yeo
-dave.r.yeo@gmail.com

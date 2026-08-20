@@ -1,0 +1,73 @@
+#	Project: Cuyo
+#	Makefile for ArcaOS / OS/2 with GCC 9.2 / EMX / InnoTekLIBC
+
+CXX       = g++
+CXXFLAGS  = -O1 -Wall -std=c++11 \
+            -Wno-switch \
+            -Wno-maybe-uninitialized \
+            -Wno-terminate \
+            -Wno-unused-function \
+            -I./src \
+            -I/@unixroot/usr/include/SDL2 \
+            -D__OS2__ \
+            -DPKGDATADIR=\"data\" \
+            -DLOCALEDIR=\"\" \
+            -DHAVE_GETOPT=1 \
+            -DHAVE_LIBZ=1
+LDFLAGS   = -Zomf -Zhigh-mem -Zmap
+LIBS      = -lSDL2 -lSDL2_mixer -lintl -lz -lm
+
+OBJS = \
+	src/aufnahme.o \
+	src/bilddatei.o \
+	src/bildstapel.o \
+	src/blatt.o \
+	src/blop.o \
+	src/blopbesitzer.o \
+	src/blopgitter.o \
+	src/code.o \
+	src/configdatei.o \
+	src/cuyo.o \
+	src/cuyointl.o \
+	src/datendatei.o \
+	src/definition.o \
+	src/fall.o \
+	src/fehler.o \
+	src/font.o \
+	src/global.o \
+	src/kiplayer.o \
+	src/knoten.o \
+	src/leveldaten.o \
+	src/main.o \
+	src/maske.o \
+	src/menueintrag.o \
+	src/nachbariterator.o \
+	src/ort.o \
+	src/parser.o \
+	src/pfaditerator.o \
+	src/prefsdaten.o \
+	src/punktefeld.o \
+	src/scanner.o \
+	src/sdltools.o \
+	src/sorte.o \
+	src/sound.o \
+	src/spielfeld.o \
+	src/stringzeug.o \
+	src/ui.o \
+	src/variable.o \
+	src/version.o \
+	src/xpmladen.o
+
+all: cuyo.exe
+
+cuyo.exe: $(OBJS)
+	$(CXX) $(LDFLAGS) -o $@ $(OBJS) src/cuyo.def $(LIBS)
+
+src/%.o: src/%.cpp
+	$(CXX) $(CXXFLAGS) -c -o $@ $<
+
+src/%.o: src/%.cc
+	$(CXX) $(CXXFLAGS) -c -o $@ $<
+
+clean:
+	rm -f $(OBJS) cuyo.exe cuyo.map
