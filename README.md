@@ -1,7 +1,7 @@
 # GAME-SDL-PUZZLE-Cuyo
 Cuyo, a Tetris-style puzzle game for up to two players.
 
-![Cuyo ScreenShot](/doc/Cuyo.png)
+![Cuyo ScreenShot](/docs/Cuyo.png)
 
 ## LICENSE
 * GNU GPL V2
