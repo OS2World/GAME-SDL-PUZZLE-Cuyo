@@ -40,7 +40,7 @@ int pixelInCol(SDL_Surface * s, int x, int y, int h) {
   int ret = 0;
   for (int i = 0; i < h; i++) {
     Uint8 r, g, b, a;
-    SDL_GetRGBA(SDLTools::getPixel32(s, x, y + i), s->format, &r, &g, &b, &a);
+    SDL_GetRGBA(SDLTools::getPixel32(s, x, y + i), SDL_GetPixelFormatDetails(s->format), SDL_GetSurfacePalette(s), &r, &g, &b, &a);
     if (a > 30) ret++;
   }
   return ret;

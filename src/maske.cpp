@@ -17,7 +17,11 @@
 */
 
 #include <stddef.h>
-#include <SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 
 #include "maske.h"
 #include "sdltools.h"
@@ -138,8 +142,8 @@ void Maske::masked_blit(SDL_Surface * src, int srcx, int srcy,
     SDL_LockSurface(src);
     SDL_LockSurface(dst);
 
-    size_t Bpp=src->format->BytesPerPixel;
-    CASSERT(Bpp==dst->format->BytesPerPixel);
+    size_t Bpp=SDL_BYTESPERPIXEL(src->format);
+    CASSERT(Bpp==SDL_BYTESPERPIXEL(dst->format));
     size_t srcpitch=src->pitch;
     size_t dstpitch=dst->pitch;
     int w = (mask.x+mask.w>mWidth ? mWidth-mask.x : mask.w);

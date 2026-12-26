@@ -22,7 +22,11 @@ Modified 2002,2003,2005,2006,2011,2014 by the cuyo developers
 #define BILDSTAPEL_H
 
 
-#include <SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 
 /** So viele Bilder dürfen höchstens für einen Blop gemalt werden. */
 #define max_bild_anz 20

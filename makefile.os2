@@ -2,20 +2,22 @@
 #	Makefile for ArcaOS / OS/2 with GCC 9.2 / EMX / InnoTekLIBC
 
 CXX       = g++
+SDL3DIR  ?= ../../LIBs/LIB-SDL3
 CXXFLAGS  = -O1 -Wall -std=c++11 \
             -Wno-switch \
             -Wno-maybe-uninitialized \
             -Wno-terminate \
             -Wno-unused-function \
-            -I./src \
-            -I/@unixroot/usr/include/SDL2 \
+            -I. -I./src \
+            -mstackrealign -I$(SDL3DIR)/sdl3/include \
+            -I$(SDL3DIR)/addons/mixer/include \
             -D__OS2__ \
             -DPKGDATADIR=\"data\" \
             -DLOCALEDIR=\"\" \
             -DHAVE_GETOPT=1 \
             -DHAVE_LIBZ=1
 LDFLAGS   = -Zomf -Zhigh-mem -Zmap
-LIBS      = -lSDL2 -lSDL2_mixer -lintl -lz -lm
+LIBS      = $(SDL3DIR)/addons/out/sdl3mix.a $(SDL3DIR)/package/out/sdl3.a -lintl -lz -lm
 
 OBJS = \
 	src/aufnahme.o \
@@ -56,12 +58,19 @@ OBJS = \
 	src/ui.o \
 	src/variable.o \
 	src/version.o \
-	src/xpmladen.o
+	src/xpmladen.o \
+	src/sdl3_mixer_compat.o
 
-all: cuyo.exe
+all: cuyo.exe dlls
+
+dlls:
+	cp $(SDL3DIR)/sdl3.dll $(SDL3DIR)/addons/sdl3mix.dll .
 
 cuyo.exe: $(OBJS)
 	$(CXX) $(LDFLAGS) -o $@ $(OBJS) src/cuyo.def $(LIBS)
+
+src/sdl3_mixer_compat.o: src/sdl3_mixer_compat.c
+	gcc -O1 -mstackrealign -Isrc -I$(SDL3DIR)/sdl3/include -I$(SDL3DIR)/addons/mixer/include -c -o $@ $<
 
 src/%.o: src/%.cpp
 	$(CXX) $(CXXFLAGS) -c -o $@ $<

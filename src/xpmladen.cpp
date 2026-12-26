@@ -355,7 +355,7 @@ SDL_Surface * ladXPM(Str na, RohMaske & maske) {
     erwarte('"');
 
     s = SDLTools::createSurface32(groesse_x, groesse_y);
-    SDL_PixelFormat * pf = s->format;
+    SDL_Surface * pf = s;
 
     maske.init(groesse_x,groesse_y);
 
@@ -378,11 +378,11 @@ SDL_Surface * ladXPM(Str na, RohMaske & maske) {
       index->hintergrund=false;
       if (kommtString("None")) {
         // durchsichtig
-	index->farbcode = SDL_MapRGBA(pf, 0, 0, 0, 0);
+	index->farbcode = SDL_MapSurfaceRGBA(pf, 0, 0, 0, 0);
       } else if (kommtString("black")) {
-        index->farbcode = SDL_MapRGBA(pf, 0, 0, 0, 255);
+        index->farbcode = SDL_MapSurfaceRGBA(pf, 0, 0, 0, 255);
       } else if (kommtString("white")) {
-        index->farbcode = SDL_MapRGBA(pf, 255, 255, 255, 255);
+        index->farbcode = SDL_MapSurfaceRGBA(pf, 255, 255, 255, 255);
       } else if (kommtString("Background")) {
         // Farbe vom Level-Hintergrund (f�r Explosion)
         index->farbcode = ld->mHintergrundFarbe.getPixel(pf);
@@ -401,7 +401,7 @@ SDL_Surface * ladXPM(Str na, RohMaske & maske) {
 	int f_r = getHex();
 	int f_g = getHex();
 	int f_b = getHex();
-	index->farbcode = SDL_MapRGBA(pf, f_r, f_g, f_b, 255);
+	index->farbcode = SDL_MapSurfaceRGBA(pf, f_r, f_g, f_b, 255);
       }
       liesBis('"');
     }

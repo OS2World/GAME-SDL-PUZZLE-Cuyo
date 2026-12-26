@@ -69,7 +69,7 @@ class BildOriginal {
   
  public:
   BildOriginal(SDL_Surface * b): mBild(b), mAnzUser(1) {}
-  ~BildOriginal() { SDL_FreeSurface(mBild); }
+  ~BildOriginal() { SDL_DestroySurface(mBild); }
   
   void anmelden() {
     mAnzUser++;
@@ -108,11 +108,11 @@ Bilddatei::Bilddatei(Bilddatei * quelle, const Color & faerbung) :
 void Bilddatei::datenLoeschen() {
   loescheAusZentralregister();
   if (mBild) {
-    SDL_FreeSurface(mBild);
+    SDL_DestroySurface(mBild);
     mBild = 0;
   }
   if (mNativBild) {
-    SDL_FreeSurface(mNativBild);
+    SDL_DestroySurface(mNativBild);
     mNativBild = NULL;
   }
   if (mBildOriginal) {
@@ -304,11 +304,11 @@ void Bilddatei::bildNachbearbeiten() {
           ? srcpix
           : SDLTools::getPixel32(dst, x, y));
 	Uint8 rgba[4], r, g, b;
-	SDL_GetRGBA(srcpix, src->format, &r, &g, &b, &rgba[3]);
+	SDL_GetRGBA(srcpix, SDL_GetPixelFormatDetails(src->format), SDL_GetSurfacePalette(src), &r, &g, &b, &rgba[3]);
 
 	for (int i = 0; i < 3; i++)
           rgba[i] = (mFaerbung[i] * r + (255 - mFaerbung[i]) * g + 127) / 255;
-	dstpix = SDL_MapRGBA(dst->format, rgba[0], rgba[1], rgba[2], rgba[3]);
+	dstpix = SDL_MapSurfaceRGBA(dst, rgba[0], rgba[1], rgba[2], rgba[3]);
 
       }
 
@@ -321,22 +321,22 @@ void Bilddatei::bildNachbearbeiten() {
 
 
   if (mBild)
-    SDL_FreeSurface(mBild);
+    SDL_DestroySurface(mBild);
   mBild = SDLTools::maskedDisplayFormat(src);
 
   if (mNativBild)
-    SDL_FreeSurface(mNativBild);
+    SDL_DestroySurface(mNativBild);
   mNativBild=NULL;
 
   if (src!=mBildOriginal->mBild)
-    SDL_FreeSurface(src);
+    SDL_DestroySurface(src);
 }
 
 
 void Bilddatei::sorgeFuerNativBild() {
   if (!mNativBild) {
     CASSERT(mBild);
-    mNativBild=SDL_ConvertSurface(mBild,SDLTools::gScreen->format,0);
+    mNativBild=SDL_ConvertSurface(mBild,SDLTools::gScreen->format);
     SDLASSERT(mNativBild);
   }
 }

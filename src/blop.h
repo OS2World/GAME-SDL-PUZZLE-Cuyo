@@ -23,7 +23,11 @@ Modified 2001-2003,2005,2006,2008,2010,2011,2014 by the cuyo developers
 
 #include <vector>
 
-#include <SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 
 #include "bildstapel.h"
 #include "ort.h"

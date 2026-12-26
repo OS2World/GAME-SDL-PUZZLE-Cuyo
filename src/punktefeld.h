@@ -21,7 +21,11 @@ Modified 2002,2006,2008,2010,2011 by the cuyo developers
 #ifndef PUNKTEFELD_H
 #define PUNKTEFELD_H
 
-#include <SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 
 #include "bilddatei.h"
 

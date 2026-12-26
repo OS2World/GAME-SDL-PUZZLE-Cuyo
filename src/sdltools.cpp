@@ -26,6 +26,7 @@ Modified 2006-2008,2010,2011,2014 by the cuyo developers
 #include "fehler.h"
 #include "layout.h"
 #include "bilddatei.h"
+#include "sdl3_window_compat.h"
 
 
 /* Right now, the picture scale funcition still has a fixed
@@ -53,7 +54,7 @@ SDL_Window * gWindow = nullptr;
 SDL_Surface * gScreen = nullptr;
 
 /* The pixel format used for maskedDisplayFormat() */
-SDL_PixelFormat gMaskedFormat;
+SDL_PixelFormat gMaskedFormat;	/* an enum in SDL3 */
 /* The colorkey value (SDL2: not in SDL_PixelFormat anymore) */
 Uint32 gColkeyValue = 0;
 /* The replacement colour for the ColourKey, if necessary */
@@ -74,11 +75,7 @@ bool gFullScreen = false;
 
 void myQuitSDL() {
   if (gSampleSurface32)
-    SDL_FreeSurface(gSampleSurface32);
-  if (gMaskedFormat.palette) {
-    delete[] gMaskedFormat.palette->colors;
-    delete gMaskedFormat.palette;
-  }
+    SDL_DestroySurface(gSampleSurface32);
   SDL_Quit();
 }
 
@@ -108,14 +105,14 @@ void computeScaleAndShift() {
 /* In fullscreen mode: find out optimal resolution to choose;
    returns false if no display info is available */
 bool fullscreenSize(int & w, int & h) {
-  SDL_DisplayMode mode;
-  if (SDL_GetDesktopDisplayMode(0, &mode) != 0) {
+  const SDL_DisplayMode *mode = SDL_GetDesktopDisplayMode(SDL_GetPrimaryDisplay());
+  if (!mode) {
     w = L_preferred_width;
     h = L_preferred_height;
     return false;
   }
-  w = mode.w;
-  h = mode.h;
+  w = mode->w;
+  h = mode->h;
   return true;
 }
 
@@ -144,16 +141,13 @@ void setVideoMode(int w, int h) {
   if (h < 768) h = 768;
 
   if (!gWindow) {
-    gWindow = SDL_CreateWindow("Cuyo",
-                               SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                               w, h,
-                               SDL_WINDOW_RESIZABLE |
-                               (gFullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0));
+    gWindow = CompatCreateWindow("Cuyo", w, h, gFullScreen, SDL_WINDOW_RESIZABLE);
     SDLASSERT(gWindow);
   } else if (!gFullScreen) {
     SDL_SetWindowSize(gWindow, w, h);
   }
 
+  SDL_SyncWindow(gWindow);
   gScreen = SDL_GetWindowSurface(gWindow);
   SDLASSERT(gScreen);
 
@@ -165,59 +159,8 @@ void computeMaskedFormat() {
 
   CASSERT(gSampleSurface32);
 
-  SDL_Surface * s = gScreen;
-  
-  gMaskedFormat = *(s->format);
-  if (gMaskedFormat.palette) {
-    int ncolours = gMaskedFormat.palette->ncolors;
-
-    /* Erst mal eine Kopie der Palette anlegen. B�se Dinge k�nnten passieren,
-       wenn das displaysurface sie �ndert. */
-    SDL_Color * neufarben = new SDL_Color[ncolours];
-    memcpy((void*) neufarben, (void*) gMaskedFormat.palette->colors,
-	   ncolours * sizeof(SDL_Color));
-    SDL_Palette * neupal = new SDL_Palette;
-    neupal->ncolors = ncolours;
-    neupal->colors = neufarben;
-    gMaskedFormat.palette = neupal;
-
-    if (ncolours < 255) {
-      gColkeyValue = ncolours + 1;
-      gColkeyErsatz = 0;  // Wird eh nicht benutzt...
-    }
-    else {
-      /* Jetzt m�ssen wir eine entbehrliche Farbe suchen */
-      int dmin = 1000;
-      int c1best=0, c2best=0;
-        // Initialisierung ist unn�tig, spart aber Warnungen
-
-      SDL_Color * colours = gMaskedFormat.palette->colors;
-
-      #ifdef DIST
-        #error Vorsicht, DIST gibt es schon!
-      #endif
-      #define DIST(dim) (colours[c1].dim<colours[c2].dim \
-        ? colours[c2].dim-colours[c1].dim                \
-	: colours[c1].dim-colours[c2].dim)
-
-      for (int c1=0; c1<ncolours; c1++)
-	for (int c2=c1+1; c2<ncolours; c2++) {
-	  int d = DIST(r)+DIST(g)+DIST(b);
-	  if (d<dmin) {
-	    dmin=d;
-	    c1best=c1;
-	    c2best=c2;
-	  }
-	}
-
-      #undef DIST
-
-      gColkeyValue = c2best;
-      gColkeyErsatz = c1best;
-    }
-  }
-  else
-    gMaskedFormat = *(gSampleSurface32->format);
+  /* SDL3 window surfaces are never paletted */
+  gMaskedFormat = gSampleSurface32->format;
 }
 
 
@@ -227,7 +170,7 @@ void initSDL(int opt_w, int opt_h) {
 
   /* Initialize the SDL library */
   /* Audio will be initialized by our sound system */
-  SDLASSERT(SDL_Init(SDL_INIT_VIDEO) == 0);
+  SDLASSERT(SDL_Init(SDL_INIT_VIDEO));
 
   /* Clean up on exit */
   atexit(myQuitSDL);
@@ -242,10 +185,10 @@ void initSDL(int opt_w, int opt_h) {
 
   computeMaskedFormat();
 
-  SDL_EventState(SDL_KEYUP, SDL_IGNORE);
+  SDL_SetEventEnabled(SDL_EVENT_KEY_UP, false);
 
   /* Enable text input for menu key entry */
-  SDL_StartTextInput();
+  SDL_StartTextInput(gWindow);
 
   Area::init();
 }
@@ -256,7 +199,8 @@ void initSDL(int opt_w, int opt_h) {
 void setFullscreen(bool fs) {
   gFullScreen = fs;
   if (gWindow) {
-    SDL_SetWindowFullscreen(gWindow, fs ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+    SDL_SetWindowFullscreen(gWindow, fs);
+    SDL_SyncWindow(gWindow);
     gScreen = SDL_GetWindowSurface(gWindow);
     computeScaleAndShift();
   }
@@ -390,15 +334,7 @@ bool contained(const SDL_Rect & a, const SDL_Rect & b) {
    data, you should convert it to screen format */
 SDL_Surface * createSurface32(int w, int h) {
 
-  union { Uint32 f; Uint8 k[4];} rmask, gmask, bmask, amask;
-  
-  /* Die richtigen Bits der Masken auf 1 setzen; das Problem ist, dass
-     welches die richtigen Bits sind von der Endianness abhaengen.
-     Das folgende macht's richtig: */
-  rmask.f = gmask.f = bmask.f = amask.f = 0;
-  rmask.k[0] = gmask.k[1] = bmask.k[2] = amask.k[3] = 0xff;
-
-  SDL_Surface * s = SDL_CreateRGBSurface(0, w, h, 32, rmask.f, gmask.f, bmask.f, amask.f);
+  SDL_Surface * s = SDL_CreateSurface(w, h, SDL_PIXELFORMAT_RGBA32);
   SDLASSERT(s);
   return s;
 }
@@ -410,9 +346,9 @@ void convertSurface32(SDL_Surface *& s) {
   /* Silly: The only way I know to create an SDL_PixelFormat is using
      SDL_CreateRGBSurface; so we need a "sample surface" to get the
      format from... */
-  SDL_Surface * tmp = SDL_ConvertSurface(s, gSampleSurface32->format, 0);
+  SDL_Surface * tmp = SDL_ConvertSurface(s, gSampleSurface32->format);
   SDLASSERT(tmp);
-  SDL_FreeSurface(s);
+  SDL_DestroySurface(s);
   s = tmp;
 }
 
@@ -421,7 +357,7 @@ void convertSurface32(SDL_Surface *& s) {
    assumes that the surface is 32-Bit.
    NOTE: The surface must be locked before calling this! */
 Uint32 & getPixel32(SDL_Surface *surface, int x, int y) {
-  int bpp = surface->format->BytesPerPixel;
+  int bpp = SDL_BYTESPERPIXEL(surface->format);
   return *(Uint32 *) ((Uint8 *)surface->pixels + y * surface->pitch + x * bpp);
 }
 
@@ -431,39 +367,13 @@ Uint32 & getPixel32(SDL_Surface *surface, int x, int y) {
    respected, at least where it is full transparency. Contrary to
    SDL_DisplayFormatAlpha, it uses ColourKey for paletted surfaces. */
 SDL_Surface * maskedDisplayFormat(SDL_Surface * src) {
-  SDL_Surface * ret = SDL_ConvertSurface(src,&gMaskedFormat,0);
+  SDL_Surface * ret = SDL_ConvertSurface(src, gMaskedFormat);
   SDLASSERT(ret);
-
-  if (gMaskedFormat.palette) {
-    /* SDL sieht nicht vor, da� Alpha zu ColourKey konvertiert wird.
-       Seufz. Also selber nachbearbeiten. */
-    SDLASSERT(!SDL_MUSTLOCK(src) && !SDL_MUSTLOCK(ret));
-
-    Uint8 colkey = (Uint8) gColkeyValue;
-    SDL_SetColorKey(ret, SDL_TRUE, (Uint32) colkey);
-    Uint32 amask = src->format->Amask;
-    Uint8 * srcrow = (Uint8 *) src->pixels;
-    Uint8 * retrow = (Uint8 *) ret->pixels;
-    int w = src->w;
-    int p1 = src->pitch;
-    int p2 = ret->pitch;
-    for (int i=src->h; i; i--, srcrow+=p1, retrow+=p2) {
-      Uint32 * srcpix = (Uint32 *) srcrow;
-      Uint8 * retpix = retrow;
-      for (int j=w; j; j--, srcpix++, retpix++)
-	if (((*srcpix) & amask)==0)
-	  *retpix = colkey;
-	else if ((*retpix)==colkey)
-	  *retpix = gColkeyErsatz;
-    }
-  }
   return ret;
 }
 
 SDL_Surface * createMaskedDisplaySurface(int w, int h) {
-  return SDL_CreateRGBSurface(0,w,h,gMaskedFormat.BitsPerPixel,
-			      gMaskedFormat.Rmask,gMaskedFormat.Gmask,
-			      gMaskedFormat.Bmask,gMaskedFormat.Amask);
+  return SDL_CreateSurface(w, h, gMaskedFormat);
 }
 
 
@@ -486,11 +396,11 @@ SDL_Surface * scaleSurface(SDL_Surface * s) {
 
   /* Fill the safety margin (which is there to buffer rounding errors in
      Area::blitSurface().). */
-  Uint32 trans=SDL_MapRGBA(ret->format,0,0,0,0);
+  Uint32 trans=SDL_MapSurfaceRGBA(ret,0,0,0,0);
   SDL_Rect r=rect(w2,0,1,h2+1);
-  SDL_FillRect(ret,&r,trans);
+  SDL_FillSurfaceRect(ret,&r,trans);
   r=rect(0,h2,w2,1);
-  SDL_FillRect(ret,&r,trans);
+  SDL_FillSurfaceRect(ret,&r,trans);
 
   for (int y = 0; y < h2; y++) {
     for (int x = 0; x < w2; x++) {
@@ -575,28 +485,27 @@ bool pollEvent(SDL_Event & evt) {
   if (!SDL_PollEvent(&evt))
     return false;
 
-  if (evt.type == SDL_WINDOWEVENT) {
-    if (evt.window.event == SDL_WINDOWEVENT_RESIZED) {
+  if (evt.type == SDL_EVENT_WINDOW_RESIZED) {
       gScreen = SDL_GetWindowSurface(gWindow);
       computeScaleAndShift();
-    }
     return true;
-  } else if (evt.type == SDL_KEYDOWN) {
+  } else if (evt.type == SDL_EVENT_KEY_DOWN) {
     /* Alt+Enter: toggle fullscreen; consume the event */
-    if (evt.key.keysym.sym == SDLK_RETURN &&
-        (evt.key.keysym.mod & KMOD_ALT)) {
+    if (evt.key.key == SDLK_RETURN &&
+        (evt.key.mod & SDL_KMOD_ALT)) {
       gFullScreen = !gFullScreen;
-      SDL_SetWindowFullscreen(gWindow, gFullScreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
+      SDL_SetWindowFullscreen(gWindow, gFullScreen);
+      SDL_SyncWindow(gWindow);
       gScreen = SDL_GetWindowSurface(gWindow);
       computeScaleAndShift();
-      evt.type = SDL_USEREVENT;
+      evt.type = SDL_EVENT_USER;
       return true;
     }
     /* Ctrl+X: exit immediately */
-    if (evt.key.keysym.sym == SDLK_x && (evt.key.keysym.mod & KMOD_CTRL)) {
+    if (evt.key.key == SDLK_X && (evt.key.mod & SDL_KMOD_CTRL)) {
       exit(0);
     }
-  } else if (evt.type == SDL_MOUSEMOTION) {
+  } else if (evt.type == SDL_EVENT_MOUSE_MOTION) {
     evt.motion.x -= gShiftX;
     evt.motion.y -= gShiftY;
     /* We have to ensure:
@@ -612,8 +521,8 @@ bool pollEvent(SDL_Event & evt) {
     yold = yold * scale_base / gScale;
     evt.motion.xrel = evt.motion.x - xold;
     evt.motion.yrel = evt.motion.y - yold;
-  } else if (evt.type == SDL_MOUSEBUTTONDOWN ||
-             evt.type == SDL_MOUSEBUTTONUP) {
+  } else if (evt.type == SDL_EVENT_MOUSE_BUTTON_DOWN ||
+             evt.type == SDL_EVENT_MOUSE_BUTTON_UP) {
     evt.button.x -= gShiftX;
     evt.button.y -= gShiftY;
     evt.button.x = evt.button.x * scale_base / gScale;
@@ -764,7 +673,7 @@ namespace Area {
   void setClipRectV(SDL_Rect r) {
     transformV2S(r);
     boundS(r);
-    SDL_SetClipRect(SDLTools::gScreen, &r);
+    SDL_SetSurfaceClipRect(SDLTools::gScreen, &r);
   }
   
   
@@ -831,7 +740,7 @@ namespace Area {
          to draw outside */
       SDL_Surface * s = SDLTools::gScreen;
       SDL_Rect r = SDLTools::rect(0, 0, s->w, s->h);
-      SDL_SetClipRect(s, &r);
+      SDL_SetSurfaceClipRect(s, &r);
     } else
       setClipRectV(mBounds[mActDepth]);
   }
@@ -903,7 +812,7 @@ namespace Area {
     boundS(dst);
     if (((Sint16) dst.w) < 0 || ((Sint16) dst.h) < 0)
       print_to_stderr("Probably trying to fill rectangle of negative size; this causes an overflow.\n");
-    SDL_FillRect(s, &dst, c.getPixel(s->format));
+    SDL_FillSurfaceRect(s, &dst, c.getPixel(s));
     
   }
   
@@ -922,16 +831,16 @@ namespace Area {
     
     dst = SDLTools::rect(0, 0, r.x, s->h);
     boundS(dst);
-    SDL_FillRect(s, &dst, c.getPixel(s->format));
+    SDL_FillSurfaceRect(s, &dst, c.getPixel(s));
     dst = SDLTools::rect(r.x + r.w, 0, s->w - (r.x + r.w), s->h);
     boundS(dst);
-    SDL_FillRect(s, &dst, c.getPixel(s->format));
+    SDL_FillSurfaceRect(s, &dst, c.getPixel(s));
     dst = SDLTools::rect(r.x, 0, r.w, r.y);
     boundS(dst);
-    SDL_FillRect(s, &dst, c.getPixel(s->format));
+    SDL_FillSurfaceRect(s, &dst, c.getPixel(s));
     dst = SDLTools::rect(r.x, r.y + r.h, r.w, s->h - (r.y + r.h));
     boundS(dst);
-    SDL_FillRect(s, &dst, c.getPixel(s->format));
+    SDL_FillSurfaceRect(s, &dst, c.getPixel(s));
   }
 
 

@@ -822,8 +822,8 @@ Str MenuEintragTaste::getInfo() {
 }
 
 void MenuEintragTaste::doHyperaktiv(const SDL_Keysym & taste, int) {
-  if (taste.sym!=SDLK_ESCAPE) {
-    PrefsDaten::setTaste(mSpieler, mTaste, taste.sym);
+  if (taste.key!=SDLK_ESCAPE) {
+    PrefsDaten::setTaste(mSpieler, mTaste, taste.key);
     doPapiNavigiere(1);
   }
 }

@@ -99,24 +99,23 @@ void malRahmen(int w) {
 
 void Blatt::doEvent(const SDL_Event & evt) {
   switch (evt.type) {
-    case SDL_KEYDOWN:
-      keyEvent(evt.key.keysym);
+    case SDL_EVENT_KEY_DOWN:
+      keyEvent(evt.key);
       break;
-    case SDL_MOUSEMOTION:
-      mouseMotionEvent(evt.motion.state & SDL_BUTTON(SDL_BUTTON_LEFT),
+    case SDL_EVENT_MOUSE_MOTION:
+      mouseMotionEvent(evt.motion.state & SDL_BUTTON_MASK(SDL_BUTTON_LEFT),
                        evt.motion.x, evt.motion.y,
                        evt.motion.x - evt.motion.xrel, evt.motion.y - evt.motion.yrel);
       break;
-    case SDL_MOUSEBUTTONUP:
-    case SDL_MOUSEBUTTONDOWN:
+    case SDL_EVENT_MOUSE_BUTTON_UP:
+    case SDL_EVENT_MOUSE_BUTTON_DOWN:
       if (evt.button.button == SDL_BUTTON_LEFT) {
-        mouseButtonEvent(evt.button.state == SDL_PRESSED, evt.button.x, evt.button.y);
+        mouseButtonEvent(evt.button.down, evt.button.x, evt.button.y);
       }
       break;
-    case SDL_WINDOWEVENT:
+    case SDL_EVENT_WINDOW_RESIZED:
       /* Redraw on resize */
-      if (evt.window.event == SDL_WINDOWEVENT_RESIZED)
-        resizeEvent();
+      resizeEvent();
       break;
     default:
       break;
@@ -448,10 +447,10 @@ void BlattMenu::keyEvent(const SDL_Keysym & taste) {
      dem weiterarbeiten. (d.h. shift-& auf franzoesischer Tastatur
      ist 1) */
   /* In SDL2, unicode field is gone; use sym for ASCII-range keys */
-  int t = (taste.sym > 0 && taste.sym < 128) ? (int)taste.sym : 0;
+  int t = (taste.key > 0 && taste.key < 128) ? (int)taste.key : 0;
   /* Fuer sonstige Tasten (Pfeile, etc.) nehmen wir den SDL-Code */
   if (t <= 0 || t > 255)
-    t = taste.sym;
+    t = taste.key;
   /* Aber Buchstaben haetten wir gerne als Grossbuchstaben.
      (Wenn wir auch Umlaute als Tastenkuerzel haetten, muessten
      wir uns auch darum kuemmern) */
@@ -479,11 +478,11 @@ void BlattMenu::keyEvent(const SDL_Keysym & taste) {
   
   
 //   /* Keycode normalisieren */
-//   int t = taste.sym;
+//   int t = taste.key;
 //   if (t >= 'a' && t <= 'z')
 //     t = t-'a'+'A';
 //   if (t>=SDLK_KP0 && t<=SDLK_KP9) {
-//     if (taste.mod & KMOD_NUM)
+//     if (taste.mod & SDL_KMOD_NUM)
 //       t = t-SDLK_KP0+'0';
 //     else
 //       t = keypadersatz[t-SDLK_KP0];
@@ -496,7 +495,7 @@ void BlattMenu::keyEvent(const SDL_Keysym & taste) {
 //     return;
 //   }
 
-  //print_to_stderr(_sprintf("sym %d = '%c'     ", taste.sym, taste.sym));
+  //print_to_stderr(_sprintf("sym %d = '%c'     ", taste.key, taste.key));
   //print_to_stderr(_sprintf("unicode %d = '%c'     ", taste.unicode, taste.unicode));
   //print_to_stderr(_sprintf("taste %d = '%c'\n", t, t));
 

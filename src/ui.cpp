@@ -31,7 +31,11 @@ Modified 2006,2008,2010,2011,2014 by the cuyo developers
 #include <stdio.h>
 
 
-#include <SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 #include "sdltools.h"
 
 #include "font.h"
@@ -140,12 +144,12 @@ void destroy() {
 
 void doEvent(SDL_Event & evt) {
   /* GGf. debug-Tasten behandeln */
-  if (evt.type == SDL_KEYDOWN && (evt.key.keysym.mod & (KMOD_ALT | KMOD_GUI)))
-    if (Cuyo::debugKeyEvent(evt.key.keysym))
+  if (evt.type == SDL_EVENT_KEY_DOWN && (evt.key.mod & (SDL_KMOD_ALT | SDL_KMOD_GUI)))
+    if (Cuyo::debugKeyEvent(evt.key))
       return;
       
   /* Quit-Event */
-  if (evt.type == SDL_QUIT) {
+  if (evt.type == SDL_EVENT_QUIT) {
     quit();
     return;
   }

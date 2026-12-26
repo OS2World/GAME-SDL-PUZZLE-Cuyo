@@ -194,7 +194,7 @@ void liesPreferences() {
   /* Default-Tasten */
   //int dt[2][4] = {{Qt::Key_A, Qt::Key_D, Qt::Key_W, Qt::Key_S},
   //  {Qt::Key_Left, Qt::Key_Right, Qt::Key_Up, Qt::Key_Down}};
-  SDL_Keycode dt[2][4] = {{SDLK_a, SDLK_d, SDLK_w, SDLK_s},
+  SDL_Keycode dt[2][4] = {{SDLK_A, SDLK_D, SDLK_W, SDLK_S},
                      {SDLK_LEFT, SDLK_RIGHT, SDLK_UP, SDLK_DOWN}};
   char tn[4][9] = {"left", "right", "turn", "down"};
 																	

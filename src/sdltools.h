@@ -21,7 +21,17 @@ Modified 2006,2008,2010,2011 by the cuyo developers
 #ifndef SDLTOOLS_H
 #define SDLTOOLS_H
 
-#include <SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <SDL3/SDL.h>
+
+/* SDL3 has no SDL_Keysym: the keyboard event carries key, mod and scancode */
+typedef SDL_KeyboardEvent SDL_Keysym;
 
 #include <maske.h>
 
@@ -37,8 +47,8 @@ struct Color {
   Color(Uint8 r, Uint8 g, Uint8 b): mR(r), mG(g), mB(b) {}
   
   /* Convert to SDL pixel value */
-  Uint32 getPixel(SDL_PixelFormat *fmt) const {
-    return SDL_MapRGB(fmt, mR, mG, mB);
+  Uint32 getPixel(SDL_Surface *s) const {
+    return SDL_MapSurfaceRGB(s, mR, mG, mB);
   }
   
   Uint8 & operator[](int i) {return i == 0 ? mR : (i == 1 ? mG : mB); }

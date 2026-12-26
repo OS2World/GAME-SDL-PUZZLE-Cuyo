@@ -24,7 +24,11 @@ Modified 2003,2006,2010,2011,2014 by the cuyo developers
 #include <set>
 #include <vector>
 
-#include "SDL.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 
 /* Konstanten f�r das Tasten-Array */
 /* Achtung: Vor �ndern dieser Konstanten checken, ob

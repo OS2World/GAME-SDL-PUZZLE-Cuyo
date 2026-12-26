@@ -21,8 +21,12 @@ Modified 2003-2006,2008,2010,2011,2014 by the cuyo developers
 #include <cstdlib>
 #include <vector>
 
-#include <SDL.h>
-#include <SDL2/SDL_mixer.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
+#include "sdl3_mixer_compat.h"
 
 #include "cuyointl.h"
 #include "sound.h"
@@ -48,7 +52,7 @@ const char *sample_namen[fix_sample_anz] = {
 
 #define sound_chunk_size 512
 #define sound_freq MIX_DEFAULT_FREQUENCY
-#define sound_format MIX_DEFAULT_FORMAT  // AUDIO_S16
+#define sound_format MIX_DEFAULT_FORMAT  // SDL_AUDIO_S16LE
 #define sound_music_volume (MIX_MAX_VOLUME / 2)
 
 

@@ -22,7 +22,11 @@ Modified 2006-2008,2010,2011 by the cuyo developers
 #define MENUEINTRAG_H
 
 #include <vector>
-#include <SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 
 #include "stringzeug.h"
 #include "inkompatibel.h"

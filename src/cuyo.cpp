@@ -36,7 +36,11 @@ Maintenance modifications 2012 by the cuyo developers
 #include <csignal>
 #endif
 
-#include <SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 
 #include "cuyointl.h"
 #include "sound.h"
@@ -983,7 +987,7 @@ void setPause(bool pause) {
 void keyEvent(const SDL_Keysym & taste) {
 
   if (mPause) {
-    switch (taste.sym) {
+    switch (taste.key) {
       case SDLK_ESCAPE:
         stopSpiel();
         UI::nachEventAllesAnzeigen();
@@ -1000,15 +1004,15 @@ void keyEvent(const SDL_Keysym & taste) {
   }
 
 
-  if (taste.sym == SDLK_ESCAPE) {
+  if (taste.key == SDLK_ESCAPE) {
     /* Auf Pause schalten */
     setPause(true);
     return;
   }
 
   if (mWarteAufTaste) {
-    if (taste.sym == ' ' || taste.sym == SDLK_RETURN ||
-        taste.sym == SDLK_KP_ENTER) {
+    if (taste.key == ' ' || taste.key == SDLK_RETURN ||
+        taste.key == SDLK_KP_ENTER) {
       mWarteAufTaste = false;
       mWarteTimeout = 0;
       return;
@@ -1016,7 +1020,7 @@ void keyEvent(const SDL_Keysym & taste) {
     
   } else if (mGModus == gmodus_spiel) {
     int sp, t;
-    if (PrefsDaten::getTaste(taste.sym, sp, t)) {
+    if (PrefsDaten::getTaste(taste.key, sp, t)) {
       /* Im 1-Spieler-Modus und im KI-Modus alle Tastendr�cke an
 	 Spieler 1 senden: */
       if (mSpielerZahl == 1 || mGegenKI) sp = 0;
@@ -1037,8 +1041,8 @@ void keyEvent(const SDL_Keysym & taste) {
     Liefert zurueck, ob die Taste tats�chlich erkannt werden konnte. */
 bool debugKeyEvent(const SDL_Keysym & taste) {
 
-  char buch = taste.sym;
-  if ((taste.mod & KMOD_SHIFT) && buch >= 'a' && buch <= 'z')
+  char buch = taste.key;
+  if ((taste.mod & SDL_KMOD_SHIFT) && buch >= 'a' && buch <= 'z')
     buch = buch - 'a' + 'A';
 
   if (buch == 'S') {

@@ -27,7 +27,11 @@ Modified 2001-2007,2010,2011,2014 by the cuyo developers
 #include <config.h>
 #endif
 
-#include <SDL.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <SDL3/SDL.h>
 
 #include "blopgitter.h"
 #include "fall.h"
